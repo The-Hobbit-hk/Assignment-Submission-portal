@@ -21,25 +21,40 @@ export async function syncDistrictClubs(prisma: PrismaClient) {
   let removed = 0;
 
   for (const club of DISTRICT_CLUBS) {
-    const data = {
+    const autoDescription = clubDescription(club) ?? null;
+    const base = {
       name: club.name,
       charterNumber: club.riClubId,
       zone: club.zone,
       city: club.city ?? null,
       status: (club.status === "INACTIVE" ? "INACTIVE" : "ACTIVE") as ClubStatus,
       foundedAt: parseCharterDate(club.charterDate) ?? null,
-      description: clubDescription(club) ?? null,
     };
 
     const existing = await prisma.club.findUnique({
       where: { charterNumber: club.riClubId },
+      select: { id: true, description: true },
     });
 
     if (existing) {
-      await prisma.club.update({ where: { id: existing.id }, data });
+      // Never wipe a club-written About section. Only seed/refresh description
+      // when it is empty or still exactly the auto "Sponsoring club: …" default.
+      const current = existing.description?.trim() ?? "";
+      const auto = autoDescription?.trim() ?? "";
+      const shouldRefreshDescription = !current || current === auto;
+
+      await prisma.club.update({
+        where: { id: existing.id },
+        data: {
+          ...base,
+          ...(shouldRefreshDescription ? { description: autoDescription } : {}),
+        },
+      });
       updated++;
     } else {
-      await prisma.club.create({ data });
+      await prisma.club.create({
+        data: { ...base, description: autoDescription },
+      });
       created++;
     }
   }
