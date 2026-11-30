@@ -3,6 +3,7 @@ import type {
   CitationAssignmentStatus,
   CitationCadence,
 } from "@/generated/prisma/client";
+import { isIstDeadlineUrgent, istDaysUntil } from "@/lib/timezone";
 
 export type PeriodFields = {
   year?: number;
@@ -198,11 +199,6 @@ export function isCitationPastDue(
   return now.getTime() > new Date(dueDate).getTime();
 }
 
-/** IST calendar date as YYYY-MM-DD. */
-function istDateKey(date: Date): string {
-  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-}
-
 /**
  * Whole IST calendar days remaining until the due date.
  * Same calendar day in Asia/Kolkata → 0 (expires today). Negative = already past.
@@ -211,15 +207,7 @@ export function citationDaysUntilDue(
   dueDate: string | Date | null | undefined,
   now: Date = new Date()
 ): number | null {
-  if (!dueDate) return null;
-  const dueKey = istDateKey(new Date(dueDate));
-  const nowKey = istDateKey(now);
-  const [dy, dm, dd] = dueKey.split("-").map(Number);
-  const [ny, nm, nd] = nowKey.split("-").map(Number);
-  const msPerDay = 24 * 60 * 60 * 1000;
-  return Math.round(
-    (Date.UTC(dy, dm - 1, dd) - Date.UTC(ny, nm - 1, nd)) / msPerDay
-  );
+  return istDaysUntil(dueDate, now);
 }
 
 /** Open citations whose last submission date is still upcoming and within `withinDays` (includes today). */
@@ -228,9 +216,7 @@ export function isCitationDeadlineUrgent(
   withinDays = 7,
   now: Date = new Date()
 ): boolean {
-  const days = citationDaysUntilDue(dueDate, now);
-  if (days === null) return false;
-  return days >= 0 && days <= withinDays;
+  return isIstDeadlineUrgent(dueDate, withinDays, now);
 }
 
 export function formatCitationDueDate(

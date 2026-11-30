@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppNavbar } from "@/components/layout/app-navbar";
 import { ForcePasswordReset } from "@/components/auth/force-password-reset";
 import { CitationExpiryAlert } from "@/components/citations/citation-expiry-alert";
+import { BluebookCouncilAlerts } from "@/components/bluebook/bluebook-council-alerts";
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -22,6 +23,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
       </div>
 
       <CitationExpiryAlert />
+      <BluebookCouncilAlerts />
       <ForcePasswordReset />
     </div>
   );

@@ -128,14 +128,25 @@ export function useCouncilBluebookOverview(
   });
 }
 
-export function useMyCouncilTasks(month: number, year: number) {
+export function useMyCouncilTasks(
+  month: number,
+  year: number,
+  options?: { enabled?: boolean }
+) {
   const { status } = useSession();
 
   return useQuery({
     queryKey: ["bluebook", "my-tasks", month, year],
     queryFn: () =>
       apiJson<MyCouncilTasksData>(`/api/bluebook/my-tasks?month=${month}&year=${year}`),
-    enabled: status === "authenticated",
+    enabled:
+      status === "authenticated" &&
+      options?.enabled !== false &&
+      Number.isFinite(month) &&
+      Number.isFinite(year) &&
+      month >= 1 &&
+      month <= 12 &&
+      year > 2000,
   });
 }
 
@@ -170,6 +181,7 @@ export function useReviewCouncilMember(memberId: string) {
         queryKey: ["bluebook", "council-review", memberId, variables.month, variables.year],
       });
       qc.invalidateQueries({ queryKey: ["bluebook", "council-overview"] });
+      qc.invalidateQueries({ queryKey: ["bluebook", "my-tasks"] });
       qc.invalidateQueries({ queryKey: ["council"] });
     },
   });

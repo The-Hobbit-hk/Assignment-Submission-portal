@@ -78,6 +78,36 @@ export function istDateKey(date: Date) {
   return date.toLocaleDateString("en-CA", IST); // YYYY-MM-DD
 }
 
+/**
+ * Whole IST calendar days from `now` until `target`.
+ * Same calendar day → 0. Negative = already past.
+ */
+export function istDaysUntil(
+  target: string | Date | null | undefined,
+  now: Date = new Date()
+): number | null {
+  if (!target) return null;
+  const dueKey = istDateKey(new Date(target));
+  const nowKey = istDateKey(now);
+  const [dy, dm, dd] = dueKey.split("-").map(Number);
+  const [ny, nm, nd] = nowKey.split("-").map(Number);
+  const msPerDay = 24 * 60 * 60 * 1000;
+  return Math.round(
+    (Date.UTC(dy, dm - 1, dd) - Date.UTC(ny, nm - 1, nd)) / msPerDay
+  );
+}
+
+/** True when target is today or within the next `withinDays` IST calendar days (not past). */
+export function isIstDeadlineUrgent(
+  target: string | Date | null | undefined,
+  withinDays = 7,
+  now: Date = new Date()
+): boolean {
+  const days = istDaysUntil(target, now);
+  if (days === null) return false;
+  return days >= 0 && days <= withinDays;
+}
+
 /** Year / month / day in Asia/Kolkata (month is 1–12). */
 export function istCalendarParts(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {

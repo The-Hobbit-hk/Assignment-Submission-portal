@@ -7,6 +7,7 @@ import { memberTaskOutcomeLabel, taskStatusLabel } from "@/lib/bluebook-labels";
 import { COUNCIL_BLUEBOOK_PARTICIPANT_ROLES, DISTRICT_ROLES } from "@/lib/roles";
 import { isSubmissionWindowsBypassEnabled } from "@/lib/submission-windows";
 import { handleRouteError } from "@/lib/api-errors";
+import { istCalendarParts } from "@/lib/timezone";
 
 export async function GET(request: Request) {
   const { session, error } = await requireRole([
@@ -16,9 +17,9 @@ export async function GET(request: Request) {
   if (error) return error;
 
   const { searchParams } = new URL(request.url);
-  const now = new Date();
-  const month = parseInt(searchParams.get("month") ?? String(now.getMonth() + 1), 10);
-  const year = parseInt(searchParams.get("year") ?? String(now.getFullYear()), 10);
+  const ist = istCalendarParts();
+  const month = parseInt(searchParams.get("month") ?? String(ist.month), 10);
+  const year = parseInt(searchParams.get("year") ?? String(ist.year), 10);
 
   try {
     const cycle = await getOrCreateCycle(prisma, month, year);
