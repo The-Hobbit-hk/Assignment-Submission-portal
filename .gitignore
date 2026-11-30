@@ -18,6 +18,17 @@
 # next.js
 /.next/
 /out/
+/standalone/
+
+# supabase CLI scratch
+/supabase/.temp/
+
+# python caches from one-off scripts
+scripts/__pycache__/
+**/__pycache__/
+
+# local officer/export dumps (not product source)
+scripts/*.tsv
 
 # production
 /build
