@@ -33,8 +33,8 @@ function urgencyClass(days: number | null) {
 }
 
 /**
- * Club-facing modal when any open DRR citation is due within 7 days or already past
- * the last submission date. Dismissible once per IST calendar day.
+ * Club-facing modal when any open DRR citation expires within 7 days (including today).
+ * Already-passed deadlines are omitted. Dismissible once per IST calendar day.
  */
 export function CitationExpiryAlert() {
   const { data: session, status } = useSession();
@@ -96,8 +96,7 @@ export function CitationExpiryAlert() {
 
   if (!open) return null;
 
-  const overdueCount = urgent.filter((a) => (citationDaysUntilDue(a.dueDate) ?? 0) < 0).length;
-  const dueSoonCount = urgent.length - overdueCount;
+  const dueSoonCount = urgent.length;
 
   return (
     <div
@@ -125,11 +124,8 @@ export function CitationExpiryAlert() {
               Citation deadline alert
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {overdueCount > 0 && dueSoonCount > 0
-                ? `${overdueCount} past last submission date, ${dueSoonCount} expiring soon.`
-                : overdueCount > 0
-                  ? `${overdueCount} citation${overdueCount === 1 ? "" : "s"} past the last submission date.`
-                  : `${dueSoonCount} citation${dueSoonCount === 1 ? "" : "s"} approaching the last submission date.`}
+              {dueSoonCount} citation{dueSoonCount === 1 ? "" : "s"} expiring soon — submit before
+              the last date.
             </p>
           </div>
         </div>
@@ -141,13 +137,11 @@ export function CitationExpiryAlert() {
             const when =
               days === null
                 ? dateLabel
-                : days < 0
-                  ? `Passed · ${dateLabel}`
-                  : days === 0
-                    ? `Expires today · ${dateLabel}`
-                    : days === 1
-                      ? `Expires tomorrow · ${dateLabel}`
-                      : `Expires in ${days} days · ${dateLabel}`;
+                : days === 0
+                  ? `Expires today · ${dateLabel}`
+                  : days === 1
+                    ? `Expires tomorrow · ${dateLabel}`
+                    : `Expires in ${days} days · ${dateLabel}`;
             return (
               <li
                 key={a.id}

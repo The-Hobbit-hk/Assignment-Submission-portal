@@ -248,10 +248,10 @@ export function CitationsMyContent() {
           <div>
             <p className="font-semibold">
               {deadlineAttention.length} citation
-              {deadlineAttention.length === 1 ? "" : "s"} expiring or past last submission date
+              {deadlineAttention.length === 1 ? "" : "s"} expiring soon
             </p>
             <p className="mt-0.5 text-xs opacity-90">
-              Check the expiry line on each citation below before the deadline passes.
+              Check the expiry line on each citation below and submit before the last date.
             </p>
           </div>
         </div>

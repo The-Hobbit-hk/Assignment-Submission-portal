@@ -209,7 +209,7 @@ export function citationDaysUntilDue(
   return Math.ceil((due - now.getTime()) / msPerDay);
 }
 
-/** Open citations whose last submission date is within `withinDays` (inclusive) or already past. */
+/** Open citations whose last submission date is still upcoming and within `withinDays` (includes today). */
 export function isCitationDeadlineUrgent(
   dueDate: string | Date | null | undefined,
   withinDays = 7,
@@ -217,7 +217,7 @@ export function isCitationDeadlineUrgent(
 ): boolean {
   const days = citationDaysUntilDue(dueDate, now);
   if (days === null) return false;
-  return days <= withinDays;
+  return days >= 0 && days <= withinDays;
 }
 
 export function formatCitationDueDate(
@@ -255,7 +255,7 @@ export function formatCitationExpiryLabel(
   return `Last submission date · ${dateLabel}`;
 }
 
-/** Assignments that still need club action and are due soon or overdue. */
+/** Assignments that still need club action and are expiring soon (not already past). */
 export function getCitationsNeedingDeadlineAttention<
   T extends {
     status: CitationAssignmentStatus | string;
@@ -266,7 +266,9 @@ export function getCitationsNeedingDeadlineAttention<
   return assignments
     .filter((a) => {
       if (!a.dueDate) return false;
-      if (a.status === "SUBMITTED" || a.status === "APPROVED") return false;
+      if (a.status === "SUBMITTED" || a.status === "APPROVED" || a.status === "EXPIRED") {
+        return false;
+      }
       return isCitationDeadlineUrgent(a.dueDate, withinDays, now);
     })
     .sort((a, b) => {
