@@ -53,6 +53,7 @@ export function useCitationAssignments(filters?: {
   month?: number;
   quarter?: number;
   rotaryYearLabel?: string;
+  enabled?: boolean;
 }) {
   const { status } = useSession();
   const params = new URLSearchParams();
@@ -64,14 +65,15 @@ export function useCitationAssignments(filters?: {
   if (filters?.rotaryYearLabel) params.set("rotaryYearLabel", filters.rotaryYearLabel);
 
   const qs = params.toString();
+  const { enabled: enabledOverride, ...queryFilters } = filters ?? {};
 
   return useQuery({
-    queryKey: ["citations", "assignments", filters],
+    queryKey: ["citations", "assignments", queryFilters],
     queryFn: () =>
       apiJson<SerializedCitationAssignment[]>(
         `/api/citations/assignments${qs ? `?${qs}` : ""}`
       ),
-    enabled: status === "authenticated",
+    enabled: status === "authenticated" && enabledOverride !== false,
   });
 }
 

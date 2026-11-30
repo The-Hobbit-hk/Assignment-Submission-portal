@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Award, Loader2, Send } from "lucide-react";
+import { AlertTriangle, Award, CalendarClock, Loader2, Send } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CitationAssignmentCard } from "@/components/citations/citation-assignment-card";
 import { CitationStatusBadge } from "@/components/citations/citation-status-badge";
@@ -18,11 +18,15 @@ import {
   patchCitationAssignmentCaches,
 } from "@/hooks/use-citations";
 import {
+  citationDaysUntilDue,
   citationTitleSortKey,
+  formatCitationExpiryLabel,
   formatCitationTitle,
+  getCitationsNeedingDeadlineAttention,
   isCitationEditable,
   type SerializedCitationAssignment,
 } from "@/lib/citations-shared";
+import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 
 function toDateInputValue(iso: string | null | undefined) {
@@ -52,6 +56,8 @@ function CitationSubmitPanel({ assignment }: { assignment: SerializedCitationAss
   const editable = isCitationEditable(assignment.status, assignment.dueDate);
   const incomplete = assignment.status === "EXPIRED";
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const expiryLabel = formatCitationExpiryLabel(assignment.dueDate, assignment.status);
+  const daysLeft = citationDaysUntilDue(assignment.dueDate);
 
   const payload = () => ({
     clubNotes: notes,
@@ -88,6 +94,22 @@ function CitationSubmitPanel({ assignment }: { assignment: SerializedCitationAss
         {assignment.periodLabel} · {assignment.definition.points} pts ·{" "}
         {assignment.definition.description ?? "Complete and upload proof."}
       </p>
+
+      {expiryLabel && (
+        <p
+          className={cn(
+            "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium",
+            incomplete || (daysLeft !== null && daysLeft <= 0)
+              ? "bg-destructive/10 text-destructive"
+              : daysLeft !== null && daysLeft <= 7
+                ? "bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                : "bg-muted/60 text-muted-foreground"
+          )}
+        >
+          <CalendarClock className="h-4 w-4 shrink-0" />
+          {expiryLabel}
+        </p>
+      )}
 
       {assignment.status === "REJECTED" && assignment.reviewerComment && (
         <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
@@ -198,6 +220,8 @@ export function CitationsMyContent() {
     return citationTitleSortKey(a.definition.title) - citationTitleSortKey(b.definition.title);
   });
 
+  const deadlineAttention = getCitationsNeedingDeadlineAttention(active, 7);
+
   return (
     <div className="space-y-6">
       <section className="reporting-hero relative overflow-hidden rounded-2xl p-5 sm:p-6">
@@ -212,10 +236,26 @@ export function CitationsMyContent() {
             <h1 className="font-display text-xl font-bold sm:text-2xl">My Citations</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Tap a citation to open it, upload proof, then submit for DRR approval.
+              Each card shows the last submission / expiry date.
             </p>
           </div>
         </div>
       </section>
+
+      {!isLoading && deadlineAttention.length > 0 && (
+        <div className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+          <div>
+            <p className="font-semibold">
+              {deadlineAttention.length} citation
+              {deadlineAttention.length === 1 ? "" : "s"} expiring or past last submission date
+            </p>
+            <p className="mt-0.5 text-xs opacity-90">
+              Check the expiry line on each citation below before the deadline passes.
+            </p>
+          </div>
+        </div>
+      )}
 
       {isLoading ? (
         <Skeleton className="h-48 rounded-xl" />

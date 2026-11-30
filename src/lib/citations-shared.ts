@@ -198,6 +198,84 @@ export function isCitationPastDue(
   return now.getTime() > new Date(dueDate).getTime();
 }
 
+/** Whole calendar days remaining until due (IST). Negative = already past. */
+export function citationDaysUntilDue(
+  dueDate: string | Date | null | undefined,
+  now: Date = new Date()
+): number | null {
+  if (!dueDate) return null;
+  const due = new Date(dueDate).getTime();
+  const msPerDay = 24 * 60 * 60 * 1000;
+  return Math.ceil((due - now.getTime()) / msPerDay);
+}
+
+/** Open citations whose last submission date is within `withinDays` (inclusive) or already past. */
+export function isCitationDeadlineUrgent(
+  dueDate: string | Date | null | undefined,
+  withinDays = 7,
+  now: Date = new Date()
+): boolean {
+  const days = citationDaysUntilDue(dueDate, now);
+  if (days === null) return false;
+  return days <= withinDays;
+}
+
+export function formatCitationDueDate(
+  dueDate: string | Date,
+  options: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }
+): string {
+  return new Date(dueDate).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    ...options,
+  });
+}
+
+/** Club-facing label for the last submission / expiry date. */
+export function formatCitationExpiryLabel(
+  dueDate: string | Date | null | undefined,
+  status: CitationAssignmentStatus | string,
+  now: Date = new Date()
+): string | null {
+  if (!dueDate) return null;
+  const dateLabel = formatCitationDueDate(dueDate);
+  const effective = effectiveCitationStatus(status, dueDate, now);
+  if (effective === "EXPIRED" || isCitationPastDue(dueDate, now)) {
+    return `Last submission date passed · ${dateLabel}`;
+  }
+  const days = citationDaysUntilDue(dueDate, now);
+  if (days === 0) return `Expires today · last submission ${dateLabel}`;
+  if (days === 1) return `Expires tomorrow · last submission ${dateLabel}`;
+  if (days != null && days > 1 && days <= 7) {
+    return `Expires in ${days} days · last submission ${dateLabel}`;
+  }
+  return `Last submission date · ${dateLabel}`;
+}
+
+/** Assignments that still need club action and are due soon or overdue. */
+export function getCitationsNeedingDeadlineAttention<
+  T extends {
+    status: CitationAssignmentStatus | string;
+    dueDate: string | null;
+    definition: { title: string; points: number };
+  },
+>(assignments: T[], withinDays = 7, now: Date = new Date()): T[] {
+  return assignments
+    .filter((a) => {
+      if (!a.dueDate) return false;
+      if (a.status === "SUBMITTED" || a.status === "APPROVED") return false;
+      return isCitationDeadlineUrgent(a.dueDate, withinDays, now);
+    })
+    .sort((a, b) => {
+      const da = a.dueDate ? new Date(a.dueDate).getTime() : Number.POSITIVE_INFINITY;
+      const db = b.dueDate ? new Date(b.dueDate).getTime() : Number.POSITIVE_INFINITY;
+      return da - db;
+    });
+}
+
 /** Past-due assignments that were never submitted/approved become Incomplete. */
 export function effectiveCitationStatus(
   status: CitationAssignmentStatus | string,

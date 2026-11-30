@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Calendar, ChevronRight } from "lucide-react";
 import { CitationStatusBadge } from "@/components/citations/citation-status-badge";
 import {
+  citationDaysUntilDue,
+  formatCitationExpiryLabel,
   formatCitationTitle,
   isCitationEditable,
   type SerializedCitationAssignment,
@@ -78,18 +80,28 @@ export function CitationAssignmentCard({
             </span>
           )}
         </p>
-        {assignment.dueDate && (
-          <p
-            className={cn(
-              "flex items-center gap-1 text-xs",
-              incomplete ? "text-destructive" : "text-muted-foreground"
-            )}
-          >
-            <Calendar className="h-3 w-3" />
-            {incomplete ? "Deadline passed · " : "Due "}
-            {new Date(assignment.dueDate).toLocaleDateString("en-IN")}
-          </p>
-        )}
+        {assignment.dueDate && (() => {
+          const days = citationDaysUntilDue(assignment.dueDate);
+          const urgent = days !== null && days <= 7;
+          const label =
+            formatCitationExpiryLabel(assignment.dueDate, assignment.status) ??
+            `Last submission date · ${new Date(assignment.dueDate).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}`;
+          return (
+            <p
+              className={cn(
+                "flex items-center gap-1 text-xs font-medium",
+                incomplete || (days !== null && days <= 0)
+                  ? "text-destructive"
+                  : urgent
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-muted-foreground"
+              )}
+            >
+              <Calendar className="h-3 w-3 shrink-0" />
+              {label}
+            </p>
+          );
+        })()}
         {assignment.reviewerComment && assignment.status === "REJECTED" && (
           <p className="text-xs text-destructive">Feedback: {assignment.reviewerComment}</p>
         )}
