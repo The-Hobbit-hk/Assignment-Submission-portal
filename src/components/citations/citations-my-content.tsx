@@ -102,7 +102,7 @@ function CitationSubmitPanel({ assignment }: { assignment: SerializedCitationAss
             incomplete || (daysLeft !== null && daysLeft <= 0)
               ? "bg-destructive/10 text-destructive"
               : daysLeft !== null && daysLeft <= 7
-                ? "bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                ? "bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-50"
                 : "bg-muted/60 text-muted-foreground"
           )}
         >
@@ -243,14 +243,14 @@ export function CitationsMyContent() {
       </section>
 
       {!isLoading && deadlineAttention.length > 0 && (
-        <div className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+        <div className="flex gap-3 rounded-xl border border-amber-700/50 bg-amber-100 px-4 py-3 text-sm text-amber-950 dark:border-amber-500/40 dark:bg-amber-950 dark:text-amber-50">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" />
           <div>
-            <p className="font-semibold">
+            <p className="font-semibold text-amber-950 dark:text-amber-50">
               {deadlineAttention.length} citation
               {deadlineAttention.length === 1 ? "" : "s"} expiring soon
             </p>
-            <p className="mt-0.5 text-xs opacity-90">
+            <p className="mt-0.5 text-xs text-amber-900/90 dark:text-amber-100/90">
               Check the expiry line on each citation below and submit before the last date.
             </p>
           </div>

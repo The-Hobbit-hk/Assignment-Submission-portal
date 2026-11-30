@@ -93,7 +93,7 @@ export function CitationAssignmentCard({
                 incomplete || (days !== null && days <= 0)
                   ? "text-destructive"
                   : urgent
-                    ? "text-amber-700 dark:text-amber-400"
+                    ? "text-amber-900 dark:text-amber-200"
                     : "text-muted-foreground"
               )}
             >

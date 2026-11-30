@@ -198,15 +198,28 @@ export function isCitationPastDue(
   return now.getTime() > new Date(dueDate).getTime();
 }
 
-/** Whole calendar days remaining until due (IST). Negative = already past. */
+/** IST calendar date as YYYY-MM-DD. */
+function istDateKey(date: Date): string {
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+/**
+ * Whole IST calendar days remaining until the due date.
+ * Same calendar day in Asia/Kolkata → 0 (expires today). Negative = already past.
+ */
 export function citationDaysUntilDue(
   dueDate: string | Date | null | undefined,
   now: Date = new Date()
 ): number | null {
   if (!dueDate) return null;
-  const due = new Date(dueDate).getTime();
+  const dueKey = istDateKey(new Date(dueDate));
+  const nowKey = istDateKey(now);
+  const [dy, dm, dd] = dueKey.split("-").map(Number);
+  const [ny, nm, nd] = nowKey.split("-").map(Number);
   const msPerDay = 24 * 60 * 60 * 1000;
-  return Math.ceil((due - now.getTime()) / msPerDay);
+  return Math.round(
+    (Date.UTC(dy, dm - 1, dd) - Date.UTC(ny, nm - 1, nd)) / msPerDay
+  );
 }
 
 /** Open citations whose last submission date is still upcoming and within `withinDays` (includes today). */

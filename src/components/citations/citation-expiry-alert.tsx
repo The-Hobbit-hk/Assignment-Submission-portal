@@ -28,7 +28,7 @@ function dismissStorageKey(userId: string) {
 function urgencyClass(days: number | null) {
   if (days === null) return "text-muted-foreground";
   if (days <= 0) return "text-destructive";
-  if (days <= 2) return "text-amber-700 dark:text-amber-400";
+  if (days <= 2) return "text-amber-900 dark:text-amber-200";
   return "text-foreground";
 }
 
