@@ -8,6 +8,7 @@ import {
 } from "@/lib/citations";
 import { canSubmitCitations, DISTRICT_ROLES } from "@/lib/roles";
 import { updateCitationAssignmentSchema } from "@/lib/validators/citations";
+import { logActivitySafe } from "@/lib/activity";
 import { apiError, forbidden, notFound, validationError, handleRouteError } from "@/lib/api-errors";
 import type { UserRole } from "@/types/auth";
 
@@ -129,6 +130,22 @@ export async function PUT(request: Request, { params }: RouteParams) {
       data,
       include: assignmentInclude,
     });
+
+    if (parsed.data.submit) {
+      await logActivitySafe({
+        type: "CITATION_SUBMITTED",
+        title: `Citation submitted: ${updated.definition?.title ?? id}`,
+        description: session!.user.email ?? session!.user.id,
+        userId: session!.user.id,
+        clubId: updated.clubId,
+        metadata: {
+          email: session!.user.email ?? null,
+          entityId: updated.id,
+          definitionId: updated.definitionId,
+          path: `/api/citations/assignments/${id}`,
+        },
+      });
+    }
 
     return NextResponse.json(serializeCitationAssignment(updated));
   } catch (err) {

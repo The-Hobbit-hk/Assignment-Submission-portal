@@ -34,8 +34,8 @@ export async function POST(request: Request) {
       return apiError("No submitted report to reopen.", 400);
     }
 
-    const [updated] = await prisma.$transaction([
-      prisma.councilBluebookReport.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.councilBluebookReport.update({
         where: { id: report.id },
         data: {
           status: "DRAFT",
@@ -43,17 +43,17 @@ export async function POST(request: Request) {
           reviewedAt: null,
           reviewedById: null,
         },
-        include: { cycle: true, assignee: { select: { id: true, name: true, email: true } } },
-      }),
-      prisma.councilBluebookAssignment.updateMany({
+        select: { id: true },
+      });
+      await tx.councilBluebookAssignment.updateMany({
         where: {
           assigneeId: body.memberId,
           task: { month: body.month, year: body.year },
           status: { in: ["SUBMITTED", "APPROVED"] },
         },
         data: { status: "DRAFT", submittedAt: null, reviewedAt: null, allocatedScore: 0 },
-      }),
-    ]);
+      });
+    });
 
     await prisma.member.updateMany({
       where: {
@@ -63,6 +63,11 @@ export async function POST(request: Request) {
       data: { points: 0 },
     });
     await ensureCouncilScoresSynced(prisma, body.month, body.year, true);
+
+    const updated = await prisma.councilBluebookReport.findUniqueOrThrow({
+      where: { id: report.id },
+      include: { cycle: true, assignee: { select: { id: true, name: true, email: true } } },
+    });
 
     return NextResponse.json(serializeReport(updated));
   } catch (e) {

@@ -1,8 +1,9 @@
 /**
  * Orchestrates a full production backup to local disk:
- *   1. Database  (scripts/backup-db.ts)   → backups/db/<timestamp>/
- *   2. Storage   (scripts/backup-storage.ts) → backups/storage/<timestamp>/
- * then prunes old backups, keeping the most recent BACKUP_RETENTION (default 14).
+ *   1. Database  (scripts/backup-db.ts)     → backups/db/<timestamp>/
+ *   2. Storage   (scripts/backup-storage.ts) → backups/storage/live/  (incremental)
+ * then prunes old *database* backups, keeping the most recent BACKUP_RETENTION (default 14).
+ * Storage is a persistent mirror and is never pruned by this script.
  *
  *   npm run backup
  */
@@ -46,14 +47,14 @@ function prune(dir) {
   }
 }
 
-console.log(`\nFull backup @ ${BACKUP_TS} (retention: ${RETENTION})`);
+console.log(`\nFull backup @ ${BACKUP_TS} (retention: ${RETENTION} db snapshots)`);
 
 const dbOk = run("Database", ["tsx", "scripts/backup-db.ts"]);
 const storageOk = run("Storage", ["tsx", "scripts/backup-storage.ts"]);
 
-console.log("\n=== Pruning old backups ===");
+console.log("\n=== Pruning old database backups ===");
 prune(path.join(process.cwd(), "backups", "db"));
-prune(path.join(process.cwd(), "backups", "storage"));
+// Storage lives under backups/storage/live — do not prune it.
 
 console.log(
   `\nBackup finished. Database: ${dbOk ? "OK" : "FAILED"} · Storage: ${storageOk ? "OK" : "FAILED"}`

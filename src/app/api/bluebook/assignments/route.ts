@@ -43,10 +43,12 @@ export async function POST(request: Request) {
     }
 
     const { taskId, assigneeIds, notes } = parsed.data;
-    const created = [];
+    const uniqueAssigneeIds = Array.from(new Set(assigneeIds));
 
-    for (const assigneeId of assigneeIds) {
-      const assignment = await prisma.councilBluebookAssignment.upsert({
+    // Upsert without includes — writes open an implicit tx; relation fan-out
+    // on that connection triggers pg's concurrent query deprecation.
+    for (const assigneeId of uniqueAssigneeIds) {
+      await prisma.councilBluebookAssignment.upsert({
         where: { taskId_assigneeId: { taskId, assigneeId } },
         create: {
           taskId,
@@ -55,15 +57,20 @@ export async function POST(request: Request) {
           notes: notes ?? null,
         },
         update: { notes: notes ?? null, assignedById: session!.user.id },
-        include: {
-          task: true,
-          assignee: { select: { id: true, name: true, email: true } },
-        },
+        select: { id: true },
       });
-      created.push(serializeCouncilAssignment(assignment));
     }
 
-    return NextResponse.json(created, { status: 201 });
+    const created = await prisma.councilBluebookAssignment.findMany({
+      where: { taskId, assigneeId: { in: uniqueAssigneeIds } },
+      include: {
+        task: true,
+        assignee: { select: { id: true, name: true, email: true } },
+        assignedBy: { select: { id: true, name: true } },
+      },
+    });
+
+    return NextResponse.json(created.map(serializeCouncilAssignment), { status: 201 });
   } catch (err) {
     return handleRouteError(err, "Failed to assign tasks.");
   }

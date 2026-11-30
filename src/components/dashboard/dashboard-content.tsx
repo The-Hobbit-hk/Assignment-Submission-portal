@@ -7,6 +7,7 @@ import { CalendarWidget } from "@/components/dashboard/calendar-widget";
 import { CitationStandingsWidget } from "@/components/dashboard/citation-standings-widget";
 import { CouncilScoresWidget } from "@/components/dashboard/council-scores-widget";
 import { Leaderboard } from "@/components/dashboard/leaderboard";
+import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
 import { DISTRICT_ROLES, isClubUser, isCouncilMember } from "@/lib/roles";
 import type { UserRole } from "@/types/auth";
@@ -92,6 +93,10 @@ export function DashboardContent() {
           )}
         </div>
       </div>
+
+      {data.recentActivity.length > 0 && (
+        <RecentActivity activities={data.recentActivity} />
+      )}
     </div>
   );
 }

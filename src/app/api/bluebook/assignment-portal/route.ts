@@ -75,7 +75,9 @@ export async function POST(request: Request) {
     const { assigneeIds, notes, ...taskData } = parsed.data;
     const dueDate = new Date(taskData.dueDate);
 
-    const result = await prisma.$transaction(async (tx) => {
+    // Keep the interactive transaction to plain writes only. Loading relations
+    // inside a tx makes Prisma fan out client.query() on one connection (pg warning).
+    const taskId = await prisma.$transaction(async (tx) => {
       const task = await tx.bluebookTask.create({
         data: {
           title: taskData.title,
@@ -86,7 +88,7 @@ export async function POST(request: Request) {
           month: taskData.month,
           year: taskData.year,
         },
-        include: { _count: { select: { submissions: true } } },
+        select: { id: true },
       });
 
       const uniqueAssigneeIds = Array.from(new Set(assigneeIds));
@@ -101,24 +103,31 @@ export async function POST(request: Request) {
         });
       }
 
-      const rawAssignments = await tx.councilBluebookAssignment.findMany({
-        where: { taskId: task.id },
+      return task.id;
+    });
+
+    const [task, rawAssignments] = await Promise.all([
+      prisma.bluebookTask.findUniqueOrThrow({
+        where: { id: taskId },
+        include: { _count: { select: { submissions: true } } },
+      }),
+      prisma.councilBluebookAssignment.findMany({
+        where: { taskId },
         include: {
           task: true,
           assignee: { select: { id: true, name: true, email: true } },
           assignedBy: { select: { id: true, name: true } },
         },
-      });
+      }),
+    ]);
 
-      const assignments = rawAssignments.map(serializeCouncilAssignment);
-
-      return {
+    return NextResponse.json(
+      {
         task: serializeTask(task),
-        assignments,
-      };
-    });
-
-    return NextResponse.json(result, { status: 201 });
+        assignments: rawAssignments.map(serializeCouncilAssignment),
+      },
+      { status: 201 }
+    );
   } catch (err) {
     return handleRouteError(err, "Failed to create and assign task.");
   }

@@ -396,6 +396,11 @@ export function getNavigationForRole(
       href: "/dashboard/users",
       icon: KeyRound,
     });
+    nav.push({
+      title: "Activity Log",
+      href: "/dashboard/activity",
+      icon: History,
+    });
   }
 
   if (canViewCouncilStandings(role)) {

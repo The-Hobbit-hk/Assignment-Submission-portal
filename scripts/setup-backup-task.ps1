@@ -30,15 +30,25 @@ if (-not $npm) { $npm = (Get-Command npm -ErrorAction SilentlyContinue) }
 if (-not $npm) { throw "npm not found on PATH. Install Node.js first." }
 $npmPath = $npm.Source
 
-$action = New-ScheduledTaskAction -Execute $npmPath -Argument "run backup" -WorkingDirectory $RepoRoot
+$action = New-ScheduledTaskAction `
+  -Execute "$env:SystemRoot\System32\cmd.exe" `
+  -Argument "/c `"$npmPath`" run backup" `
+  -WorkingDirectory $RepoRoot
 $triggers = @($Times | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ })
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopOnIdleEnd -RunOnlyIfNetworkAvailable
+# Allow start when available after missed runs; do not require AC power.
+$settings = New-ScheduledTaskSettingsSet `
+  -StartWhenAvailable `
+  -DontStopOnIdleEnd `
+  -RunOnlyIfNetworkAvailable `
+  -AllowStartIfOnBatteries `
+  -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
 
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggers -Settings $settings -Principal $principal -Description "Local backup of the Rotaract 3131 production database + Supabase storage." -Force | Out-Null
 
 Write-Host "Scheduled task '$TaskName' registered - runs daily at $($Times -join ' and ')."
 Write-Host "Working directory: $RepoRoot"
+Write-Host "Action: cmd.exe /c npm run backup"
 Write-Host ""
 Write-Host ('Test it now with:  Start-ScheduledTask -TaskName "' + $TaskName + '"')
 Write-Host ('Remove it with:    Unregister-ScheduledTask -TaskName "' + $TaskName + '" -Confirm:$false')

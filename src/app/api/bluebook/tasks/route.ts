@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     }
 
     const d = parsed.data;
-    const task = await prisma.bluebookTask.create({
+    const created = await prisma.bluebookTask.create({
       data: {
         title: d.title,
         description: d.description,
@@ -91,6 +91,10 @@ export async function POST(request: Request) {
         month: d.month,
         year: d.year,
       },
+      select: { id: true },
+    });
+    const task = await prisma.bluebookTask.findUniqueOrThrow({
+      where: { id: created.id },
       include: { _count: { select: { submissions: true } } },
     });
 

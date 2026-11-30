@@ -92,6 +92,12 @@ enum ActivityType {
   CLUB_CREATED
   DOCUMENT_UPLOADED
   LOGIN
+  LOGIN_FAILED
+  PASSWORD_CHANGED
+  PASSWORD_RESET
+  BLUEBOOK_SUBMITTED
+  REPORT_SUBMITTED
+  CITATION_SUBMITTED
 }
 
 enum MonthlyReportType {
@@ -609,4 +615,6 @@ model Activity {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
 }

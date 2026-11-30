@@ -36,7 +36,6 @@ const MANUAL_MAP: Record<string, string> = {
   jayesh: "rtrjayeshchavan@gmail.com",
   prem: "prembansode.7172@gmail.com",
   vaishnavi: "rtr.vaishnavikedari@gmail.com",
-  pratham: "prathampokharkar10@gmail.com",
   vedant_chaudhary: "vedantpchaudhari41@gmail.com",
   vedant_chaudhari: "vedantpchaudhari41@gmail.com",
   disja: "rtrdishadaga@gmail.com",

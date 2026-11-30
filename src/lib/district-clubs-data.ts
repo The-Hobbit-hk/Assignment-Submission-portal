@@ -26,11 +26,11 @@ export type DistrictZoneMeta = {
 export const DISTRICT_ZONE_META: DistrictZoneMeta[] = [
   { zone: "Zone 1", reps: ["Rtr. Aniket Sardar"], totalClubs: 8 },
   { zone: "Zone 2", reps: ["Rtr. Rajas Uchagaonkar","Rtr. Sumedh Gite"], totalClubs: 9 },
-  { zone: "Zone 3", reps: ["Rtr. Pratham Pokharkar","Rtr. Sarthak Ambhore"], totalClubs: 12 },
+  { zone: "Zone 3", reps: ["Rtr. Sarthak Ambhore"], totalClubs: 12 },
   { zone: "Zone 4", reps: ["Rtr. Vedant Chirmade","Rtr. Aditya Verma"], totalClubs: 10 },
   { zone: "Zone 5", reps: ["Rtr. Vedant Chaudhari","Rtr. Prerna Bhilare"], totalClubs: 11 },
   { zone: "Zone 6", reps: ["Rtr. Tisha Sancheti","Rtr. Rohit Kumbhar"], totalClubs: 13 },
-  { zone: "Zone 7", reps: ["Rtr. Prem Bansode","Rtr. Shrushti Shirore"], totalClubs: 13 },
+  { zone: "Zone 7", reps: ["Rtr. Prem Bansode","Rtr. Shrushti Shirore"], totalClubs: 12 },
 ];
 
 const Z1: Omit<DistrictClubRecord, "zone">[] = [
@@ -156,7 +156,7 @@ const Z7: Omit<DistrictClubRecord, "zone">[] = [
   { name: "Rotaract Club of Koregaon Park", riClubId: "215663", sponsoringClub: "Koregaon Park (Rotary Club)", city: "Koregaon Park" },
   { name: "Rotaract Club of Pune Camp Pioneers", riClubId: "218252", sponsoringClub: "Pune Camp (Rotary Club)", charterDate: "15 May 2020", city: "Pune" },
   { name: "Rotaract Club of Pune's Yuva", riClubId: "8826497", sponsoringClub: "Pune Parvati (Rotary Club)", charterDate: "16 January 2005", city: "Pune" },
-  { name: "Rotaract Club of Pune Katraj", riClubId: "80991", sponsoringClub: "Pune Katraj (Rotary Club)", charterDate: "10 May 2008", city: "Katraj" },
+  { name: "Rotaract Club of Pune Katraj", riClubId: "80991", sponsoringClub: "Pune Katraj (Rotary Club)", charterDate: "10 May 2008", city: "Katraj", status: "INACTIVE" },
   { name: "Rotaract Club of Pune Gandhi Bhavan Adhyapak Mahavidyalaya", riClubId: "8826479", sponsoringClub: "Pune Gandhi Bhavan (Rotary Club)", city: "Pune", status: "INACTIVE" },
 ];
 

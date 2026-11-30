@@ -6,6 +6,7 @@ import { isCycleOpen } from "@/lib/bluebook-labels";
 import { submitCouncilReportSchema } from "@/lib/validators/bluebook-cycle";
 import { COUNCIL_BLUEBOOK_PARTICIPANT_ROLES, DISTRICT_ROLES } from "@/lib/roles";
 import { isSubmissionWindowsBypassEnabled } from "@/lib/submission-windows";
+import { logActivitySafe } from "@/lib/activity";
 import { apiError, forbidden } from "@/lib/api-errors";
 
 export async function POST(request: Request) {
@@ -63,8 +64,8 @@ export async function POST(request: Request) {
 
     const now = new Date();
 
-    const [report] = await prisma.$transaction([
-      prisma.councilBluebookReport.upsert({
+    const reportId = await prisma.$transaction(async (tx) => {
+      const report = await tx.councilBluebookReport.upsert({
         where: { cycleId_assigneeId: { cycleId: cycle.id, assigneeId: session!.user.id } },
         create: {
           cycleId: cycle.id,
@@ -79,17 +80,38 @@ export async function POST(request: Request) {
           status: "SUBMITTED",
           submittedAt: now,
         },
-        include: { cycle: true, assignee: { select: { id: true, name: true, email: true } } },
-      }),
-      prisma.councilBluebookAssignment.updateMany({
+        select: { id: true },
+      });
+      await tx.councilBluebookAssignment.updateMany({
         where: {
           assigneeId: session!.user.id,
           task: { month: body.month, year: body.year },
           status: "DRAFT",
         },
         data: { status: "SUBMITTED", submittedAt: now },
-      }),
-    ]);
+      });
+      return report.id;
+    });
+
+    const report = await prisma.councilBluebookReport.findUniqueOrThrow({
+      where: { id: reportId },
+      include: { cycle: true, assignee: { select: { id: true, name: true, email: true } } },
+    });
+
+    await logActivitySafe({
+      type: "BLUEBOOK_SUBMITTED",
+      title: `Blue Book submitted: ${body.month}/${body.year}`,
+      description: session!.user.email ?? session!.user.id,
+      userId: session!.user.id,
+      clubId: session!.user.clubId ?? undefined,
+      metadata: {
+        email: session!.user.email ?? null,
+        entityId: report.id,
+        month: body.month,
+        year: body.year,
+        path: "/api/bluebook/reports/submit",
+      },
+    });
 
     return NextResponse.json(serializeReport(report));
   } catch (e) {

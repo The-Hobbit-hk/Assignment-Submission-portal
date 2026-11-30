@@ -36,29 +36,34 @@ export async function POST(request: Request) {
       return apiError("Only a completed review can be re-evaluated.", 400);
     }
 
-    const [updated] = await prisma.$transaction([
-      prisma.councilBluebookReport.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.councilBluebookReport.update({
         where: { id: report.id },
         data: {
           status: "SUBMITTED",
           reviewedAt: null,
           reviewedById: null,
         },
-        include: {
-          cycle: true,
-          assignee: { select: { id: true, name: true, email: true } },
-        },
-      }),
+        select: { id: true },
+      });
       // Keep completion scores; reopen task rows for editing / re-marking.
-      prisma.councilBluebookAssignment.updateMany({
+      await tx.councilBluebookAssignment.updateMany({
         where: {
           assigneeId: body.memberId,
           task: { month: body.month, year: body.year },
           status: { in: ["APPROVED", "REJECTED"] },
         },
         data: { status: "SUBMITTED", reviewedAt: null },
-      }),
-    ]);
+      });
+    });
+
+    const updated = await prisma.councilBluebookReport.findUniqueOrThrow({
+      where: { id: report.id },
+      include: {
+        cycle: true,
+        assignee: { select: { id: true, name: true, email: true } },
+      },
+    });
 
     return NextResponse.json(serializeReport(updated));
   } catch (e) {

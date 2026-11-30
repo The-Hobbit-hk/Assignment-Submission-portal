@@ -89,6 +89,12 @@ export const RATE_LIMITS = {
   /** Login POSTs per IP — caps bcrypt CPU burned by credential-stuffing bots. */
   loginIp: { limit: 30, windowMs: 10 * 60 * 1000 },
   register: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** Forgot-password requests per IP. */
+  forgotPasswordIp: { limit: 10, windowMs: 60 * 60 * 1000 },
+  /** Forgot-password requests per email (normalized). */
+  forgotPasswordEmail: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** Reset-password attempts per IP. */
+  resetPasswordIp: { limit: 20, windowMs: 60 * 60 * 1000 },
 } as const;
 
 export function isHoneypotFilled(value: FormDataEntryValue | null): boolean {

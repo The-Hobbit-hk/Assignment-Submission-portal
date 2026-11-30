@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { invalidateUserClaims } from "@/lib/auth";
 import { requireAuth } from "@/lib/api-auth";
+import { logActivitySafe } from "@/lib/activity";
 import { validationError, handleRouteError, apiError } from "@/lib/api-errors";
 
 const changePasswordSchema = z
@@ -61,6 +62,18 @@ export async function POST(request: Request) {
       data: { password: hash, mustChangePassword: false },
     });
     invalidateUserClaims(user.id);
+
+    await logActivitySafe({
+      type: "PASSWORD_CHANGED",
+      title: `Password changed: ${session!.user.email ?? user.id}`,
+      description: "User changed their own password",
+      userId: user.id,
+      clubId: session!.user.clubId ?? undefined,
+      metadata: {
+        email: session!.user.email ?? null,
+        path: "/api/auth/change-password",
+      },
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

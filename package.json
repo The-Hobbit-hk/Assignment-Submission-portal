@@ -9,6 +9,7 @@
     "db:deploy": "node scripts/db-deploy.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test src/lib/password-policy.test.ts src/lib/password-reset.test.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",

@@ -10,7 +10,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout
       title="Forgot your password?"
-      subtitle="No worries — we'll send you reset instructions."
+      subtitle="Enter your login email and we will send a reset link if the account exists."
     >
       <ForgotPasswordForm />
     </AuthLayout>

@@ -1,8 +1,12 @@
 import {
+  Award,
+  BookOpen,
   Building2,
   Calendar,
   FileText,
+  KeyRound,
   LogIn,
+  ShieldAlert,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -24,6 +28,12 @@ const typeConfig: Record<
   CLUB_CREATED: { icon: Building2, color: "text-purple-400" },
   DOCUMENT_UPLOADED: { icon: FileText, color: "text-yellow-400" },
   LOGIN: { icon: LogIn, color: "text-muted-foreground" },
+  LOGIN_FAILED: { icon: ShieldAlert, color: "text-destructive" },
+  PASSWORD_CHANGED: { icon: KeyRound, color: "text-blue-400" },
+  PASSWORD_RESET: { icon: KeyRound, color: "text-amber-500" },
+  BLUEBOOK_SUBMITTED: { icon: BookOpen, color: "text-accent" },
+  REPORT_SUBMITTED: { icon: FileText, color: "text-green-400" },
+  CITATION_SUBMITTED: { icon: Award, color: "text-amber-500" },
 };
 
 function timeAgo(date: string) {

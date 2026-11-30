@@ -10,6 +10,7 @@ import {
 import { upsertMonthlyReport } from "@/lib/reporting-store";
 import { eventsReportSchema } from "@/lib/validators/reporting";
 import { getActiveReportPeriod } from "@/lib/reporting";
+import { logActivitySafe } from "@/lib/activity";
 import { validationError, handleRouteError, apiError } from "@/lib/api-errors";
 
 export async function GET(request: Request) {
@@ -68,6 +69,24 @@ export async function POST(request: Request) {
         noEventsDeclared,
       }
     );
+
+    if (isSubmit) {
+      await logActivitySafe({
+        type: "REPORT_SUBMITTED",
+        title: `Events report submitted: ${d.month}/${d.year}`,
+        description: session!.user.email ?? session!.user.id,
+        userId: session!.user.id,
+        clubId,
+        metadata: {
+          email: session!.user.email ?? null,
+          entityId: report.id,
+          month: d.month,
+          year: d.year,
+          reportType: "EVENTS",
+          path: "/api/reporting/events",
+        },
+      });
+    }
 
     return NextResponse.json(serializeMonthlyReport(report));
   } catch (err) {

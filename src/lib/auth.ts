@@ -7,6 +7,7 @@ import { authConfig } from "@/lib/auth.config";
 import { prisma } from "@/lib/prisma";
 import type { UserRole } from "@/types/auth";
 import { clearRateLimit, isRateLimited, rateLimit, RATE_LIMITS } from "@/lib/rate-limit";
+import { logLoginFailed, logLoginSuccess } from "@/lib/activity";
 
 const credentialsSchema = z.object({
   email: z.email(),
@@ -128,6 +129,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           password: rawPassword,
         });
         if (!parsed.success) {
+          await logLoginFailed({
+            email: rawEmail,
+            reason: "validation",
+          });
           return null;
         }
 
@@ -140,6 +145,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           RATE_LIMITS.loginFailed.windowMs
         );
         if (!locked.success) {
+          await logLoginFailed({ email, reason: "rate_limited" });
           // Distinct from wrong-password so the login form can show a clear message.
           throw new Error("RATE_LIMITED");
         }
@@ -160,6 +166,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             RATE_LIMITS.loginFailed.limit,
             RATE_LIMITS.loginFailed.windowMs
           );
+          await logLoginFailed({
+            email,
+            reason: "unknown_user",
+            userId: user?.id ?? null,
+            clubId: user?.clubId ?? null,
+          });
           return null;
         }
 
@@ -186,10 +198,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             RATE_LIMITS.loginFailed.limit,
             RATE_LIMITS.loginFailed.windowMs
           );
+          await logLoginFailed({
+            email,
+            reason: "wrong_password",
+            userId: user.id,
+            clubId: user.clubId,
+          });
           return null;
         }
 
         clearRateLimit(failKey);
+        await logLoginSuccess({
+          userId: user.id,
+          email: user.email,
+          clubId: user.clubId,
+        });
 
         return {
           id: user.id,

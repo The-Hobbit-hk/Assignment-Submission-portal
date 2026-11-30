@@ -38,6 +38,24 @@ function checkPostRateLimit(pathname: string, headers: Headers) {
     );
   }
 
+  if (pathname === "/api/auth/forgot-password") {
+    const ip = getClientIp(headers);
+    return rateLimit(
+      `forgot-password-ip:${ip}`,
+      RATE_LIMITS.forgotPasswordIp.limit,
+      RATE_LIMITS.forgotPasswordIp.windowMs
+    );
+  }
+
+  if (pathname === "/api/auth/reset-password") {
+    const ip = getClientIp(headers);
+    return rateLimit(
+      `reset-password-ip:${ip}`,
+      RATE_LIMITS.resetPasswordIp.limit,
+      RATE_LIMITS.resetPasswordIp.windowMs
+    );
+  }
+
   return { success: true as const };
 }
 
@@ -76,7 +94,8 @@ export default auth((req) => {
   const isAuthRoute =
     pathname === "/login" ||
     pathname === "/register" ||
-    pathname === "/forgot-password";
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password";
 
   const isApiAuthRoute = pathname.startsWith("/api/auth");
   const isPublicApiRoute = pathname === "/api/contact";

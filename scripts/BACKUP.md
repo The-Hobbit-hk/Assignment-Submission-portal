@@ -8,13 +8,22 @@ so data can be recovered if something is lost/corrupted on prod.
 
 ## What gets backed up
 
-Into `backups/db/<timestamp>/` and `backups/storage/<timestamp>/`:
+Into `backups/db/<timestamp>/` and `backups/storage/live/`:
 
 - **Database**
   - `public.sql` (or `schema.sql` + `data.sql`) — real SQL dump, when `pg_dump` or the
     Supabase CLI is available. Best for a full restore.
   - `data.json` — Prisma export of every table. Always written as a guaranteed fallback.
-- **Storage** — every file in the `uploads` (public) and `event-registrations` (private) buckets.
+- **Storage** — incremental mirror of Supabase `uploads` and `event-registrations`,
+  plus both Cloudflare R2 buckets. Public R2 objects land in
+  `backups/storage/live/uploads/`. Private R2 objects land in
+  `backups/storage/live/event-registrations/`. Each run only downloads
+  **new or size-changed** objects; existing local files are never deleted.
+  A failed or empty R2 listing does not wipe the mirror and is not recorded
+  as a successful zero-object sync.
+- **Readable names** (optional) — `npm run backup:storage:readable` builds
+  `backups/storage/readable/` with club / month / member labels from the DB
+  dump. The UUID `live/` mirror is left unchanged (needed for restore).
 
 ## Prerequisites
 
@@ -22,8 +31,8 @@ In `.env.local` (already present, plus one addition):
 
 - `DIRECT_URL` — direct Postgres connection (port 5432). Used for SQL dumps. ✅ present
 - `DATABASE_URL` — pooled connection. ✅ present
-- `SUPABASE_SERVICE_ROLE_KEY` — **add this** (Supabase → Project Settings → API → service_role key).
-  Required for the storage backup. The DB backup works without it.
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service role key. Used for the Supabase half of the storage backup.
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_PUBLIC`, `R2_BUCKET_PRIVATE` — required for the R2 half. Server-side only.
 
 Optional, for the highest-fidelity SQL dump (recommended):
 
@@ -39,7 +48,8 @@ npm run backup:db         # database only
 npm run backup:storage    # storage only
 ```
 
-Retention: keeps the most recent `BACKUP_RETENTION` backups (default **14**). Override:
+Retention: keeps the most recent `BACKUP_RETENTION` **database** snapshots (default **14**).
+The storage mirror under `backups/storage/live` is **not** pruned.
 
 ```powershell
 $env:BACKUP_RETENTION = "30"; npm run backup
@@ -82,9 +92,9 @@ SQL dump exists; SQL restore is strongly preferred for referential integrity.
 
 ### Storage
 
-Re-upload the mirrored files back into their buckets, e.g. with a script using
-`@supabase/supabase-js` `storage.from(bucket).upload(objectPath, file, { upsert: true })`
-pointing at `backups/storage/<timestamp>/<bucket>/...`.
+Re-upload the mirrored files from `backups/storage/live/uploads/` to the public R2 bucket
+and `backups/storage/live/event-registrations/` to the private R2 bucket. Keep the object
+key that follows the local folder name. Do not delete the local mirror to “refresh” it.
 
 ## Also recommended
 

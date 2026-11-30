@@ -165,19 +165,6 @@ Once a Rotaractor, always a Rotaractor. I will always be grateful to Rotaract fo
     photo: "/council/vaishnavi-kedari.png",
   },
   {
-    quote: `Rotaract never just gave me positions; it gave me purpose.
-
-From learning how to lead a small team to leading a chartered club, from creating content behind the scenes to representing an entire zone, every role has taught me that true leadership is about creating opportunities for others to grow.
-
-The friendships, late-night planning calls, countless service projects, impossible deadlines, and unforgettable victories have shaped me into someone I never imagined I'd become. Rotaract has shown me that ordinary people, united by a common purpose, can create extraordinary impact.
-
-If there's one thing Rotaract has taught me, it's this: titles may change, tenures may end, but the people you inspire and the legacy you leave behind will always outlive them.`,
-    name: "Rtr. Pratham Pokharkar",
-    role: "IPP & Treasurer",
-    club: "Rotaract Club of Pune Aurora",
-    photo: "/council/pratham-pokharkar.png",
-  },
-  {
     quote: `Joining Rotaract has been one of the most transformative experiences of my life. It has helped me grow as a leader, improve my communication skills, and build meaningful friendships with people who share a passion for service.
 
 Through Rotaract, I have had the opportunity to organize community service projects, coordinate events, and work with dedicated teams. Every project has taught me the importance of teamwork, responsibility, and creating a positive impact in society.

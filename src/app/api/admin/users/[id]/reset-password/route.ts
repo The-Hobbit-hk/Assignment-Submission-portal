@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { invalidateUserClaims, clearLoginFailLimit } from "@/lib/auth";
 import { requireRole } from "@/lib/api-auth";
+import { logActivitySafe } from "@/lib/activity";
 import { DISTRICT_ROLES } from "@/lib/roles";
 import {
   canResetUserPassword,
@@ -79,6 +80,20 @@ export async function POST(request: Request, { params }: RouteParams) {
 
     invalidateUserClaims(id);
     clearLoginFailLimit(updated.email);
+
+    await logActivitySafe({
+      type: "PASSWORD_RESET",
+      title: `Password reset: ${updated.email}`,
+      description: `Reset by ${session!.user.email ?? session!.user.id}`,
+      userId: updated.id,
+      clubId: updated.clubId ?? undefined,
+      metadata: {
+        email: updated.email,
+        actorUserId: session!.user.id,
+        actorEmail: session!.user.email ?? null,
+        path: `/api/admin/users/${id}/reset-password`,
+      },
+    });
 
     return NextResponse.json({
       user: serializeManagedUser({
