@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   ensureCouncilScoresSynced,
@@ -16,17 +17,39 @@ export type PublicClubScore = {
   badge: string | null;
 };
 
+const CLUB_SCORES_REVALIDATE_SEC = 600;
+
 /** Rotary-year club live scores, including citation points awarded in that year. */
 export async function getPublicClubLeaderboard(): Promise<{
   label: string;
   clubs: PublicClubScore[];
 }> {
   const parts = istCalendarParts();
-  const startYear = rotaryYearOfMonth(parts.month, parts.year);
+  const cacheKey = [
+    "public-club-leaderboard",
+    String(parts.year),
+    String(parts.month),
+  ];
+
+  return unstable_cache(
+    () => loadPublicClubLeaderboard(parts.month, parts.year),
+    cacheKey,
+    { revalidate: CLUB_SCORES_REVALIDATE_SEC, tags: ["club-scores"] }
+  )();
+}
+
+async function loadPublicClubLeaderboard(
+  month: number,
+  year: number
+): Promise<{
+  label: string;
+  clubs: PublicClubScore[];
+}> {
+  const startYear = rotaryYearOfMonth(month, year);
   const months = rotaryYearMonths(startYear).filter((item) => {
-    if (item.year < parts.year) return true;
-    if (item.year > parts.year) return false;
-    return item.month <= parts.month;
+    if (item.year < year) return true;
+    if (item.year > year) return false;
+    return item.month <= month;
   });
 
   await Promise.all(
@@ -35,8 +58,8 @@ export async function getPublicClubLeaderboard(): Promise<{
 
   const board = await fetchCouncilLeaderboard(prisma, {
     entityType: "CLUB",
-    month: parts.month,
-    year: parts.year,
+    month,
+    year,
     period: "yearly",
     search: "",
     page: 1,

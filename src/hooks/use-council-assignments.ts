@@ -123,7 +123,7 @@ export function useCouncilBluebookOverview(
     queryFn: () =>
       apiJson<CouncilBluebookOverviewData>(`/api/bluebook/council-overview?${params}`),
     enabled: status === "authenticated",
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
     placeholderData: (prev) => prev,
   });
 }
@@ -324,7 +324,7 @@ export function useAssignmentPortal(month: number, year: number) {
         `/api/bluebook/assignment-portal?month=${month}&year=${year}`
       ),
     enabled: status === "authenticated",
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
     placeholderData: (prev) => prev,
   });
 }

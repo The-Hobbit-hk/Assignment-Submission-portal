@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { siteConfig } from "@/config/site";
 import {
@@ -24,6 +25,8 @@ import {
   type DistrictDuesCounts,
   type ZoneReportingSummary,
 } from "@/lib/district-command-center-metrics";
+
+const COMMAND_CENTER_REVALIDATE_SEC = 120;
 
 const ZONES = DISTRICT_ZONE_META.map((zone) => zone.zone);
 
@@ -84,11 +87,51 @@ export async function getDistrictCommandCenter(input: {
   page?: number;
   pageSize?: number;
 }): Promise<CommandCenterPayload> {
+  const pageSize = Math.min(50, Math.max(10, input.pageSize ?? 15));
+  const page = Math.max(1, input.page ?? 1);
+  const sort = input.sort ?? "rank";
+  const zone = input.zone ?? "";
+  const query = input.query?.trim().toLowerCase() ?? "";
+
+  return unstable_cache(
+    () =>
+      loadDistrictCommandCenter({
+        month: input.month,
+        year: input.year,
+        zone: zone || undefined,
+        query: query || undefined,
+        sort,
+        page,
+        pageSize,
+      }),
+    [
+      "command-center",
+      String(input.month),
+      String(input.year),
+      zone,
+      query,
+      sort,
+      String(page),
+      String(pageSize),
+    ],
+    { revalidate: COMMAND_CENTER_REVALIDATE_SEC, tags: ["command-center"] }
+  )();
+}
+
+async function loadDistrictCommandCenter(input: {
+  month: number;
+  year: number;
+  zone?: string;
+  query?: string;
+  sort: "rank" | "points" | "completion" | "pending";
+  page: number;
+  pageSize: number;
+}): Promise<CommandCenterPayload> {
   const submissionWindow = getSubmissionWindowForReportPeriod(input.month, input.year);
   const window = getReportingWindowDates(submissionWindow.month, submissionWindow.year);
   const periodLabel = getReportingPeriodLabel(input.month, input.year);
-  const pageSize = Math.min(50, Math.max(10, input.pageSize ?? 15));
-  const page = Math.max(1, input.page ?? 1);
+  const pageSize = input.pageSize;
+  const page = input.page;
 
   const [clubSection, memberSection, reportSection, eventSection, citationSection] = await Promise.all([
     loadSection(async () => {
@@ -235,7 +278,7 @@ export async function getDistrictCommandCenter(input: {
     if (query && !row.clubName.toLowerCase().includes(query)) return false;
     return true;
   });
-  const sort = input.sort ?? "rank";
+  const sort = input.sort;
   const sorted = [...filtered].sort((a, b) => {
     if (sort === "points") return b.approvedPoints - a.approvedPoints || a.rank - b.rank;
     if (sort === "completion") return (b.completionPercent ?? -1) - (a.completionPercent ?? -1) || a.rank - b.rank;

@@ -7,14 +7,20 @@ import { OFFICIAL_DISTRICT_REPORTING_CLUB_FILTER } from "@/lib/district-clubs-da
 import { DISTRICT_ROLES } from "@/lib/roles";
 import { getActiveReportPeriod } from "@/lib/reporting-window";
 import { handleRouteError } from "@/lib/api-errors";
+import { reportingExportLimited } from "@/lib/export-rate-limit";
+
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  const { error } = await requireRole([
+  const { session, error } = await requireRole([
     "REPORTING_SECRETARY",
     "DISTRICT_SECRETARY",
     ...DISTRICT_ROLES,
   ]);
   if (error) return error;
+
+  const limited = reportingExportLimited(request, session!.user.id);
+  if (limited) return limited;
 
   const { searchParams } = new URL(request.url);
   const active = getActiveReportPeriod();

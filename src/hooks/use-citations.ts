@@ -109,8 +109,7 @@ export function useCitationStandings(filters?: {
     queryFn: () =>
       apiJson<CitationStandingsData>(`/api/citations/standings${qs ? `?${qs}` : ""}`),
     enabled: status === "authenticated",
-    staleTime: 15_000,
-    refetchOnMount: "always",
+    staleTime: 5 * 60_000,
   });
 }
 

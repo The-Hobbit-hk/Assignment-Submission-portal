@@ -10,6 +10,7 @@ import { getActiveReportPeriod } from "@/lib/reporting-window";
 import { buildMonthlyReportingOverview } from "@/lib/monthly-reporting-overview";
 import { buildMonthlyReportingPptx } from "@/lib/monthly-reporting-pptx";
 import { handleRouteError, forbidden } from "@/lib/api-errors";
+import { reportingExportLimited } from "@/lib/export-rate-limit";
 import type { UserRole } from "@/types/auth";
 
 export const runtime = "nodejs";
@@ -19,6 +20,9 @@ export const maxDuration = 60;
 export async function GET(request: Request) {
   const { session, error } = await requireAuth();
   if (error) return error;
+
+  const limited = reportingExportLimited(request, session!.user.id);
+  if (limited) return limited;
 
   const role = session!.user.role as UserRole;
   const email = session!.user.email;

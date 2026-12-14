@@ -6,13 +6,19 @@ import { canViewDistrictDues } from "@/lib/roles";
 import { OFFICIAL_DISTRICT_REPORTING_CLUB_FILTER } from "@/lib/district-clubs-data";
 import { getActiveReportPeriod } from "@/lib/reporting-window";
 import { handleRouteError, forbidden } from "@/lib/api-errors";
+import { reportingExportLimited } from "@/lib/export-rate-limit";
 
 const duesLabel = (v: string | null) =>
   v === "yes" ? "Paid" : v === "no" ? "Not paid" : "Pending";
 
+export const maxDuration = 60;
+
 export async function GET(request: Request) {
   const { session, error } = await requireAuth();
   if (error) return error;
+
+  const limited = reportingExportLimited(request, session!.user.id);
+  if (limited) return limited;
 
   if (!canViewDistrictDues(session!.user.role, session!.user.email)) {
     return forbidden();

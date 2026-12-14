@@ -7,6 +7,10 @@ import { istCalendarParts } from "@/lib/timezone";
 import { DISTRICT_ROLES } from "@/lib/roles";
 import { reviewCitationSchema } from "@/lib/validators/citations";
 import { apiError, notFound, validationError, handleRouteError } from "@/lib/api-errors";
+import {
+  revalidateClubScores,
+  revalidateCommandCenter,
+} from "@/lib/revalidate-public-site";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -50,6 +54,8 @@ export async function POST(request: Request, { params }: RouteParams) {
 
     const approvedOn = istCalendarParts(updated.reviewedAt ?? new Date());
     await ensureCouncilScoresSynced(prisma, approvedOn.month, approvedOn.year, true);
+    revalidateCommandCenter();
+    revalidateClubScores();
 
     return NextResponse.json(serializeCitationAssignment(updated));
   } catch (err) {

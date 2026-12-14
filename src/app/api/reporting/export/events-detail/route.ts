@@ -7,12 +7,18 @@ import { getEventTypeLabel } from "@/lib/event-types";
 import { canManageEvents, isClubUser, DISTRICT_ROLES } from "@/lib/roles";
 import { getActiveReportPeriod } from "@/lib/reporting-window";
 import { forbidden, handleRouteError } from "@/lib/api-errors";
+import { reportingExportLimited } from "@/lib/export-rate-limit";
 import type { UserRole } from "@/types/auth";
 import type { Prisma } from "@/generated/prisma/client";
+
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
   const { session, error } = await requireAuth();
   if (error) return error;
+
+  const limited = reportingExportLimited(request, session!.user.id);
+  if (limited) return limited;
 
   const role = session!.user.role as UserRole;
   const canExportDistrict =

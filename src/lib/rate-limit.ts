@@ -95,6 +95,10 @@ export const RATE_LIMITS = {
   forgotPasswordEmail: { limit: 5, windowMs: 60 * 60 * 1000 },
   /** Reset-password attempts per IP. */
   resetPasswordIp: { limit: 20, windowMs: 60 * 60 * 1000 },
+  /** Anonymous GET scrape of login / public scores (bots burn Active CPU). */
+  scrapeGet: { limit: 60, windowMs: 10 * 60 * 1000 },
+  /** Heavy reporting exports per user (or IP fallback). */
+  reportingExport: { limit: 8, windowMs: 60 * 60 * 1000 },
 } as const;
 
 export function isHoneypotFilled(value: FormDataEntryValue | null): boolean {

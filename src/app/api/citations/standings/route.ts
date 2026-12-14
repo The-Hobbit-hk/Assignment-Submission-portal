@@ -53,18 +53,25 @@ export async function GET(request: Request) {
       getApprovedCitationPeriods(),
     ]);
 
-    return NextResponse.json({
-      cadence,
-      periodKey: period.periodKey,
-      periodLabel: resolvePeriodLabel(cadence, {
-        year: period.year,
-        month: period.month ?? undefined,
-        quarter: period.quarter ?? undefined,
-        rotaryYearLabel: period.rotaryYearLabel ?? undefined,
-      }),
-      standings,
-      approvedPeriods,
-    });
+    return NextResponse.json(
+      {
+        cadence,
+        periodKey: period.periodKey,
+        periodLabel: resolvePeriodLabel(cadence, {
+          year: period.year,
+          month: period.month ?? undefined,
+          quarter: period.quarter ?? undefined,
+          rotaryYearLabel: period.rotaryYearLabel ?? undefined,
+        }),
+        standings,
+        approvedPeriods,
+      },
+      {
+        headers: {
+          "Cache-Control": "private, max-age=60, stale-while-revalidate=240",
+        },
+      }
+    );
   } catch (err) {
     return handleRouteError(err, "Failed to fetch citation standings.");
   }

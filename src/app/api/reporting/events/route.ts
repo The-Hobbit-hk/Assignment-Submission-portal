@@ -12,6 +12,7 @@ import { eventsReportSchema } from "@/lib/validators/reporting";
 import { getActiveReportPeriod } from "@/lib/reporting";
 import { logActivitySafe } from "@/lib/activity";
 import { validationError, handleRouteError, apiError } from "@/lib/api-errors";
+import { revalidateCommandCenter } from "@/lib/revalidate-public-site";
 
 export async function GET(request: Request) {
   const { session, error } = await requireAuth();
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
           path: "/api/reporting/events",
         },
       });
+      revalidateCommandCenter();
     }
 
     return NextResponse.json(serializeMonthlyReport(report));

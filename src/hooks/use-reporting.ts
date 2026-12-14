@@ -67,7 +67,7 @@ export function useEventsReportingPortal(month: number, year: number) {
     queryKey: ["reporting", "events-portal", month, year],
     queryFn: () =>
       apiJson<EventsPortalData>(`/api/reporting/events-portal?month=${month}&year=${year}`),
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
     placeholderData: (prev) => prev,
   });
 }

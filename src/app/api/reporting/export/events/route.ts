@@ -11,10 +11,19 @@ import {
   eventSubmissionExportRow,
   noEventSubmissionExportRow,
 } from "@/lib/reporting-export-rows";
+import { reportingExportLimited } from "@/lib/export-rate-limit";
+
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
-  const { error } = await requireRole(["REPORTING_SECRETARY", ...DISTRICT_ROLES]);
+  const { session, error } = await requireRole([
+    "REPORTING_SECRETARY",
+    ...DISTRICT_ROLES,
+  ]);
   if (error) return error;
+
+  const limited = reportingExportLimited(request, session!.user.id);
+  if (limited) return limited;
 
   const { searchParams } = new URL(request.url);
   const active = getActiveReportPeriod();
