@@ -25,9 +25,9 @@ export type DistrictZoneMeta = {
 /** Active-club counts per zone (INACTIVE clubs excluded from public totals). */
 export const DISTRICT_ZONE_META: DistrictZoneMeta[] = [
   { zone: "Zone 1", reps: ["Rtr. Aniket Sardar"], totalClubs: 8 },
-  { zone: "Zone 2", reps: ["Rtr. Rajas Uchagaonkar","Rtr. Sumedh Gite"], totalClubs: 9 },
+  { zone: "Zone 2", reps: ["Rtr. Sumedh Gite"], totalClubs: 9 },
   { zone: "Zone 3", reps: ["Rtr. Sarthak Ambhore"], totalClubs: 12 },
-  { zone: "Zone 4", reps: ["Rtr. Vedant Chirmade","Rtr. Aditya Verma"], totalClubs: 10 },
+  { zone: "Zone 4", reps: ["Rtr. Vedant Chirmade"], totalClubs: 10 },
   { zone: "Zone 5", reps: ["Rtr. Vedant Chaudhari","Rtr. Prerna Bhilare"], totalClubs: 11 },
   { zone: "Zone 6", reps: ["Rtr. Tisha Sancheti","Rtr. Rohit Kumbhar"], totalClubs: 13 },
   { zone: "Zone 7", reps: ["Rtr. Prem Bansode","Rtr. Shrushti Shirore"], totalClubs: 12 },

@@ -177,14 +177,6 @@ For me, Rotaract is more than an organization—it is a family that inspires me 
     club: "Rotaract Club of Daund College",
     photo: "/council/prem-bansode.png",
   },
-  {
-    quote:
-      "Rotaract gave me family before it gave me friends. What started as service projects became something deeper — a space where I grew, led, and found purpose. Today, I don't just do Rotaract; I live it, every single day.",
-    name: "Rtr. Jayesh Chavan",
-    role: "District Director — Club Service",
-    club: "Rotaract Club of Pune City Fortune",
-    photo: "/council/jayesh-chavan.png",
-  },
 ] as const;
 
 export const CONTACT = {

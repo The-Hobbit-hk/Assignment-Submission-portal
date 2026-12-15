@@ -59,16 +59,12 @@ COUNCIL = [
     ("Rtr. Vedant Chaudhari", "District Zonal Representative", "Rotaract Club of Pimpri", "vedant-chaudhari.png"),
     ("Rtr. Tisha Sancheti", "District Zonal Representative", "Rotaract Club of Pune Camp Next Gen", "tisha-sancheti.png"),
     ("Rtr. Pratham Pokharkar", "District Zonal Representative", "Rotaract Club of Pune Aurora", "pratham-pokharkar.png"),
-    ("Rtr. Rajas Uchagaonkar", "District Zonal Representative", "Rotaract Club of Pune City Fortune", "rajas-uchagaonkar.png"),
     ("Rtr. Prem Bansode", "District Zonal Representative", "Rotaract Club of Daund College", "prem-bansode.png"),
     ("Rtr. Prerna Bhilare", "Assistant Zonal Representative", "Rotaract Club of Sinhgad College Of Pharmacy", "prerna-bhilare.png"),
-    ("Rtr. Aditya Verma", "Assistant Zonal Representative", "Rotaract Club of Nigdi Pune", "aditya-verma.png"),
     ("Rtr. Shrushti Shirore", "Assistant Zonal Representative", "Rotaract Club of Pune Aurora", "shrushti-shirore.png"),
     ("Rtr. Sarthak Ambhore", "Assistant Zonal Representative", "Rotaract Club of Pimpri", "sarthak-ambhore.png"),
     ("Rtr. Rohit Kumbhar", "Assistant Zonal Representative", "Rotaract Club of Bavdhan Pioneers", "rohit-kumbhar.png"),
     ("Rtr. Sumedh Gite", "Assistant Zonal Representative", "Rotaract Club of Aundh Smartcity", "sumedh-gite.png"),
-    ("Rtr. Samrudhi Khade", "District Director - Professional Development", "Rotaract Club of Pune Zenith", "samrudhi-khade.png"),
-    ("Rtr. Jayesh Chavan", "District Director - Club Service", "Rotaract Club of Pune City Fortune", "jayesh-chavan.png"),
     ("PHF. Rtr. Aslam Dhanani", "District Director - Community Service", "Rotaract Club of Aundh", "aslam-dhanani.png"),
     ("Rtr. Vaishnavi Kedari", "District Co-Director - Community Service", "Rotaract Club of Symbiosis Skills and Professional University", "vaishnavi-kedari.png"),
     ("PHF. Rtr. Ishan Malawade", "District Director - International Service", "Rotaract Club of Vibrants", "ishan-malawade.png"),
@@ -89,7 +85,6 @@ COUNCIL = [
     ("Rtr. Pranav Pisal", "District Officer - Grants & RYLA", "Rotaract Club of Pimpri", "pranav-pisal.png"),
     ("Rtr. Adhishree Thakar", "District Officer - Rotary Rotaract Relations", "Rotaract Club of Pune Zenith", "adhishree-thakar.png"),
     ("Rtr. Prajwal Bande", "District Officer - Interact Rotaract Relations", "Rotaract Club of Daund College", "prajwal-bande.png"),
-    ("Rtr. Gaurav Golecha", "District Officer - Professional Assistance", "Rotaract Club of Pune Mideast", "gaurav-golecha.png"),
     ("Rtr. Talha Shaikh", "District Officer - Professional Assistance", "Rotaract Club of Aundh Smartcity", "talha-shaikh.png"),
     ("PHF. DRRE. Adv. Sattyajeet Karale Patil", "District Legal Advisor", "Rotaract Club of Pune Samrajya", "sattyajeet-karale-patil.png"),
     ("Rtr. Devsharan Singh", "District Coordinator - Website", "Rotaract Club of Aundh Smartcity", "devsharan-singh.png"),
@@ -100,7 +95,6 @@ COUNCIL = [
     ("PHF. Rtr. Vansh Chawla", "District Convenor - District Sports Meet", "Rotaract Club of Pimpri", "vansh-chawla.png"),
     ("Rtr. Amruta Potdukhe", "District Convenor - DRR and Council Installation", "Rotaract Club of Sinhgad College of Pharmacy", "amruta-potdukhe.png"),
     ("Rtr. Digvijay Lad", "District Convenor - District Trek", "Rotaract Club of Pune City Fortune", "digvijay-lad.png"),
-    ("Rtr. Vijeta Kulkarni", "District Convenor - District Culturals", "Rotaract Club of Pune Samrajya", "vijeta-kulkarni.png"),
 ]
 
 DGS_NAME = "PHF. Rtr. Harshvardhan Kale"
